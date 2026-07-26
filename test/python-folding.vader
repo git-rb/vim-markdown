@@ -82,3 +82,19 @@ Execute (fold level of yaml front matter):
   AssertEqual foldlevel(8), 1, 'heading'
   AssertEqual foldlevel(9), 1, '-------'
   unlet g:vim_markdown_frontmatter
+
+Given markdown;
+# Title
+
+## Checked ✓
+body
+
+## Checked x
+body
+
+Execute (fold text uses display width for multibyte characters):
+  normal! zM
+  let b:checked_foldtext = foldtextresult(3)
+  let b:ascii_foldtext = foldtextresult(6)
+  Assert b:checked_foldtext =~# '✓'
+  AssertEqual strdisplaywidth(b:checked_foldtext), strdisplaywidth(b:ascii_foldtext)

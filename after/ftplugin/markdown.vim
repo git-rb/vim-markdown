@@ -264,15 +264,40 @@ def FoldexprMarkdown(lnum: number): any
   endif
 enddef
 
+def TruncateToDisplayWidth(text: string, max_width: number): string
+  if max_width <= 0
+    return ''
+  endif
+
+  var truncated = ''
+  var index = 0
+  var char_count = strchars(text)
+
+  while index < char_count
+    var candidate = truncated .. strcharpart(text, index, 1)
+    if strdisplaywidth(candidate) > max_width
+      break
+    endif
+    truncated = candidate
+    index += 1
+  endwhile
+
+  return truncated
+enddef
+
 def FoldtextMarkdown(): string
   var l = getline(v:foldstart)
   var has_numbers = (&number || &relativenumber) ? 1 : 0
   var nucolwidth = &foldcolumn + has_numbers * &numberwidth
   var windowwidth = winwidth(0) - nucolwidth - 6
   var foldedlinecount = v:foldend - v:foldstart
-  l = strpart(l, 0, windowwidth - 2 - len(string(foldedlinecount)))
+  var foldedlinecount_width = strdisplaywidth(string(foldedlinecount))
+  l = TruncateToDisplayWidth(l, windowwidth - 2 - foldedlinecount_width)
   l = substitute(l, '\%("""\|''''''\)', '', '')
-  var fillcharcount = windowwidth - len(l) - len(string(foldedlinecount)) + 1
+  var fillcharcount = max([
+    0,
+    windowwidth - strdisplaywidth(l) - foldedlinecount_width + 1,
+  ])
   return l .. ' ' .. repeat('-', fillcharcount) .. ' ' .. foldedlinecount
 enddef
 

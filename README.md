@@ -20,6 +20,21 @@ This fork is based on
 [`preservim/vim-markdown`](https://github.com/preservim/vim-markdown).
 The following changes have been added on top of the upstream version.
 
+### 2026-07-26: Restore fenced syntax after external reloads
+
+When a Markdown file changed outside Vim and was reloaded, fenced-language
+syntax was not rediscovered. A newly added C++ fence therefore remained generic
+Markdown code even though the rest of the buffer reloaded correctly.
+
+Vim now rebuilds the Markdown syntax table after `FileChangedShellPost`, clears
+the cached fenced-language state, and includes each language again in the clean
+table. Rebuilding first is important: repeatedly including C++ syntax into the
+existing table accumulated nested regions and could leak HTML/XML error groups
+into otherwise valid code, producing large areas of red highlighting.
+
+A regression test performs several consecutive on-disk reloads and verifies
+that C++ highlighting is restored exactly once without HTML/XML error groups.
+
 ### 2026-07-26: Unicode-safe fold text
 
 Markdown headings containing multibyte characters, such as `## Checked ✓`,

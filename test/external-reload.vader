@@ -1,0 +1,30 @@
+Given markdown;
+# Initial
+
+plain text
+
+Execute (fenced code syntax refreshes after repeated external reloads):
+  let b:reload_file = tempname() . '.md'
+  setlocal buftype=
+  execute 'silent saveas! ' . fnameescape(b:reload_file)
+  setlocal autoread
+
+  for b:iteration in range(1, 3)
+    call writefile([
+          \ '# Reloaded ' . repeat('x', b:iteration),
+          \ '',
+          \ '```c++',
+          \ '#include <iostream>',
+          \ 'std::vector<int> values;',
+          \ '```',
+          \ ], b:reload_file)
+    checktime
+
+    let b:include_stack = map(synstack(4, 2), {_, id -> synIDattr(id, 'name')})
+    AssertEqual count(b:include_stack, 'mkdSnippetCPP'), 1
+    AssertEqual count(b:include_stack, 'cInclude'), 1
+    AssertEqual index(b:include_stack, 'htmlError'), -1
+    AssertEqual index(b:include_stack, 'xmlError'), -1
+  endfor
+
+  call delete(b:reload_file)

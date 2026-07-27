@@ -757,9 +757,23 @@ function! s:MarkdownClearSyntaxVariables() abort
     endif
 endfunction
 
+function! s:MarkdownReloadSyntax() abort
+    let l:syntax = &l:syntax
+    call s:MarkdownClearSyntaxVariables()
+
+    " Rebuild the syntax table before re-including fenced languages. Including
+    " C++ repeatedly into the existing table accumulates nested regions and can
+    " leak unrelated HTML/XML error groups into otherwise valid code.
+    setlocal syntax=
+    execute 'setlocal syntax=' . l:syntax
+
+    call s:MarkdownRefreshSyntax(1)
+endfunction
+
 augroup Mkd
     autocmd! * <buffer>
     autocmd BufWinEnter <buffer> call s:MarkdownRefreshSyntax(1)
+    autocmd FileChangedShellPost <buffer> call s:MarkdownReloadSyntax()
     autocmd TextChanged,TextChangedI <buffer> call s:MarkdownRefreshSyntax(0)
     autocmd BufUnload <buffer> call s:MarkdownClearSyntaxVariables()
 augroup END

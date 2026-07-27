@@ -6,12 +6,50 @@
 Syntax highlighting, matching rules and mappings for [the original Markdown](http://daringfireball.net/projects/markdown/) and extensions.
 
 1. [Installation](#installation)
+1. [Changes in this fork](#changes-in-this-fork)
 1. [Basic usage](#basic-usage)
 1. [Options](#options)
 1. [Mappings](#mappings)
 1. [Commands](#commands)
 1. [Credits](#credits)
 1. [License](#license)
+
+## Changes in this fork
+
+This fork is based on
+[`preservim/vim-markdown`](https://github.com/preservim/vim-markdown).
+The following changes have been added on top of the upstream version.
+
+### 2026-07-26: Unicode-safe fold text
+
+Markdown headings containing multibyte characters, such as `## Checked ✓`,
+could make later folds appear incorrectly sized or aligned. The fold-text
+function measured and truncated strings by byte length, while Vim lays them
+out by display-cell width. A checkmark is one displayed character but occupies
+multiple UTF-8 bytes, so the two calculations disagreed.
+
+Fold text is now truncated by complete characters and measured with
+`strdisplaywidth()`. This keeps Unicode and ASCII headings at the same displayed
+width and avoids cutting a multibyte character. A regression test compares
+otherwise identical `✓` and ASCII headings.
+
+See [pull request #2](https://github.com/git-rb/vim-markdown/pull/2).
+
+### 2026-07-24: Markdown parsing and fenced-code highlighting
+
+Markdown parsing and embedded-language highlighting were made more predictable,
+especially in programming notes:
+
+- ATX headings require whitespace after the `#` markers, so C/C++ directives
+  such as `#include` are not mistaken for Markdown headings.
+- Backtick and tilde fences accept practical info strings and are matched more
+  reliably with their closing fences.
+- Fenced-language syntax is discovered and refreshed as a buffer changes,
+  improving highlighting when code blocks are added or edited.
+- Header navigation, table-of-contents generation, folding setup, indentation,
+  and syntax helpers were tightened up around the same parsing rules.
+
+See [pull request #1](https://github.com/git-rb/vim-markdown/pull/1).
 
 ## Installation
 

@@ -34,6 +34,8 @@ into otherwise valid code, producing large areas of red highlighting.
 
 A regression test performs several consecutive on-disk reloads and verifies
 that C++ highlighting is restored exactly once without HTML/XML error groups.
+The same reload handler invalidates the fenced-block cache used by folding, so
+headings cannot remain incorrectly classified as code using pre-reload ranges.
 
 ### 2026-07-26: Unicode-safe fold text
 

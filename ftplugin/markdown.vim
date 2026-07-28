@@ -760,6 +760,9 @@ endfunction
 function! s:MarkdownReloadSyntax() abort
     let l:syntax = &l:syntax
     call s:MarkdownClearSyntaxVariables()
+    if exists('b:mkd_fence_cache_valid')
+        let b:mkd_fence_cache_valid = v:false
+    endif
 
     " Rebuild the syntax table before re-including fenced languages. Including
     " C++ repeatedly into the existing table accumulates nested regions and can

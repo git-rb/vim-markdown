@@ -28,3 +28,40 @@ Execute (fenced code syntax refreshes after repeated external reloads):
   endfor
 
   call delete(b:reload_file)
+
+Given markdown;
+# Journal
+## Handoff
+```cpp
+unterminated
+## One
+body
+## Two
+body
+
+Execute (fold fence cache rebuilds after an external reload):
+  runtime after/ftplugin/markdown.vim
+  AssertEqual [[3, 8]], b:mkd_fence_ranges
+
+  let b:reload_file = tempname() . '.md'
+  setlocal buftype=
+  execute 'silent saveas! ' . fnameescape(b:reload_file)
+  setlocal autoread
+  call writefile([
+        \ '# Journal',
+        \ '## Handoff',
+        \ 'handoff body',
+        \ '```cpp',
+        \ 'int value;',
+        \ '```',
+        \ '## One',
+        \ 'body',
+        \ '## Two',
+        \ 'body',
+        \ ], b:reload_file)
+  checktime
+
+  call foldlevel(9)
+  AssertEqual [[4, 6]], b:mkd_fence_ranges
+
+  call delete(b:reload_file)

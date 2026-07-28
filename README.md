@@ -20,6 +20,22 @@ This fork is based on
 [`preservim/vim-markdown`](https://github.com/preservim/vim-markdown).
 The following changes have been added on top of the upstream version.
 
+### 2026-07-28: Stable fenced highlighting after unsaved edits
+
+After an unsaved edit near the beginning of a long Markdown buffer, paging
+backward from the end could make prose and headings appear as generic green
+code while fenced C++ lost its language-specific highlighting.
+
+Including C/C++ syntax replaced Markdown's synchronization rule with a
+50-line C-comment lookbehind. Vim could then begin reparsing in the middle of
+a long fence and mistake its closing backticks for a new opening fence.
+Markdown now restores `syntax sync fromstart` after including fenced languages,
+so syntax is always reconstructed with the correct fence boundaries.
+
+A regression test uses a C++ fence longer than the old synchronization window,
+makes an unsaved edit near the top, and verifies both the following heading and
+the next C++ block while evaluating syntax from the end of the file.
+
 ### 2026-07-26: Restore fenced syntax after external reloads
 
 When a Markdown file changed outside Vim and was reloaded, fenced-language

@@ -1,0 +1,37 @@
+Given markdown;
+# Placeholder
+
+Execute (long fenced blocks stay synchronized after an unsaved edit):
+  let g:sync_file = tempname() . '.md'
+  let b:lines = [
+        \ '# Journal',
+        \ '## First',
+        \ '```cpp',
+        \ ] + repeat(['int filler;'], 80) + [
+        \ '```',
+        \ '## Second',
+        \ 'plain text',
+        \ '```cpp',
+        \ 'int second;',
+        \ '```',
+        \ ]
+  call writefile(b:lines, g:sync_file)
+  execute 'edit ' . fnameescape(g:sync_file)
+
+  call setline(1, getline(1) . ' ')
+  call synID(line('$'), 1, 1)
+
+  let b:heading_line = search('^## Second$', 'nw')
+  let b:heading_stack = map(synstack(b:heading_line, 1),
+        \ {_, id -> synIDattr(id, 'name')})
+  AssertEqual index(b:heading_stack, 'mkdFencedCode'), -1
+  Assert index(b:heading_stack, 'htmlH2') >= 0
+
+  let b:code_line = search('^int second;$', 'nw')
+  let b:code_stack = map(synstack(b:code_line, 1),
+        \ {_, id -> synIDattr(id, 'name')})
+  Assert index(b:code_stack, 'mkdSnippetCPP') >= 0
+  Assert index(b:code_stack, 'cType') >= 0
+
+  call delete(g:sync_file)
+  unlet g:sync_file

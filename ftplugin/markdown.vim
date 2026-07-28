@@ -717,6 +717,11 @@ function! s:MarkdownHighlightSources(force) abort
         endif
     endfor
 
+    " Included language syntax files can replace Markdown's synchronization
+    " rules. Always parse from the beginning so a closing fence encountered
+    " while scrolling backward cannot be mistaken for a new opener.
+    syntax sync fromstart
+
     let b:mkd_last_refresh_tick = b:changedtick
 endfunction
 
